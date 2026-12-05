@@ -3,7 +3,7 @@
 A fast, free, and **100% private** PDF Merger, Splitter, and Compressor that runs directly in your browser. Your files never leave your device.
 
 ### 🚀 Live App
-👉 **[Click here to use LocalPDF Tools](https://yourusername.github.io/your-repo-name/)**
+👉 **[Click here to use LocalPDF Tools](https://lpcodes.github.io/local-pdf-tools/)**
 
 ---
 
