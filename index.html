@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalPDF — Private PDF Merger, Splitter & Compressor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- pdf-lib for creating, merging, and splitting PDFs -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <!-- pdf.js for rendering PDF pages to compress them -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center p-4 sm:p-8 font-sans">
+
+  <!-- Header -->
+  <header class="text-center max-w-2xl mb-8">
+    <h1 class="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent">
+      LocalPDF Tools
+    </h1>
+    <p class="text-slate-400 mt-2 text-sm sm:text-base">
+      100% Free & Private. Your files never leave your device.
+    </p>
+  </header>
+
+  <!-- Main Card -->
+  <main class="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+    
+    <!-- Tabs -->
+    <div class="grid grid-cols-3 border-b border-slate-800 text-sm sm:text-base font-medium">
+      <button onclick="switchTab('merge')" id="tab-merge" class="py-4 text-center bg-slate-800 text-blue-400 border-b-2 border-blue-400 transition">
+        Merge PDF
+      </button>
+      <button onclick="switchTab('split')" id="tab-split" class="py-4 text-center text-slate-400 hover:text-slate-200 transition">
+        Split PDF
+      </button>
+      <button onclick="switchTab('compress')" id="tab-compress" class="py-4 text-center text-slate-400 hover:text-slate-200 transition">
+        Compress PDF
+      </button>
+    </div>
+
+    <div class="p-6 sm:p-8">
+      
+      <!-- 1. MERGE SECTION -->
+      <section id="sec-merge" class="space-y-5">
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-2">Select 2 or more PDF files</label>
+          <input type="file" id="merge-files" accept="application/pdf" multiple
+            class="block w-full text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500 cursor-pointer bg-slate-800 rounded-lg border border-slate-700" />
+        </div>
+        <ul id="merge-list" class="text-xs text-slate-400 space-y-1 max-h-32 overflow-y-auto"></ul>
+        <button onclick="mergePDFs()" class="w-full py-3 bg-blue-600 hover:bg-blue-500 rounded-xl font-semibold transition shadow-lg shadow-blue-900/30">
+          Merge & Download PDF
+        </button>
+      </section>
+
+      <!-- 2. SPLIT SECTION -->
+      <section id="sec-split" class="space-y-5 hidden">
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-2">Select a PDF file</label>
+          <input type="file" id="split-file" accept="application/pdf"
+            class="block w-full text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500 cursor-pointer bg-slate-800 rounded-lg border border-slate-700" />
+        </div>
+        <p id="split-info" class="text-xs text-emerald-400"></p>
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-2">Pages to extract (e.g. <code>1-3, 5</code>)</label>
+          <input type="text" id="split-range" placeholder="1-2, 4"
+            class="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-emerald-500" />
+        </div>
+        <button onclick="splitPDF()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl font-semibold transition shadow-lg shadow-emerald-900/30">
+          Extract Pages & Download
+        </button>
+      </section>
+
+      <!-- 3. COMPRESS SECTION -->
+      <section id="sec-compress" class="space-y-5 hidden">
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-2">Select a PDF file to compress</label>
+          <input type="file" id="compress-file" accept="application/pdf"
+            class="block w-full text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-500 cursor-pointer bg-slate-800 rounded-lg border border-slate-700" />
+        </div>
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span class="text-slate-300">Compression Level</span>
+            <span id="quality-label" class="text-purple-400 font-semibold">Medium (60% quality)</span>
+          </div>
+          <input type="range" id="compress-quality" min="0.2" max="0.9" step="0.1" value="0.6"
+            oninput="document.getElementById('quality-label').innerText = `Quality: ${Math.round(this.value * 100)}%`"
+            class="w-full accent-purple-500 cursor-pointer" />
+          <p class="text-xs text-slate-500 mt-1">Note: Lower quality = smaller file size. Best for scanned PDFs & image-heavy docs.</p>
+        </div>
+        <button onclick="compressPDF()" class="w-full py-3 bg-purple-600 hover:bg-purple-500 rounded-xl font-semibold transition shadow-lg shadow-purple-900/30">
+          Compress & Download PDF
+        </button>
+      </section>
+
+      <!-- Status Message -->
+      <div id="status" class="mt-5 text-center text-sm font-medium text-slate-300 hidden"></div>
+    </div>
+  </main>
+
+  <footer class="mt-8 text-xs text-slate-500 text-center">
+    Hosted on GitHub Pages • Powered by pdf-lib & pdf.js
+  </footer>
+
+  <script>
+    const { PDFDocument } = PDFLib;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    function switchTab(tab) {
+      ['merge', 'split', 'compress'].forEach(t => {
+        document.getElementById(`sec-${t}`).classList.add('hidden');
+        document.getElementById(`tab-${t}`).className = 'py-4 text-center text-slate-400 hover:text-slate-200 transition';
+      });
+      document.getElementById(`sec-${tab}`).classList.remove('hidden');
+      const colors = { merge: 'blue', split: 'emerald', compress: 'purple' };
+      document.getElementById(`tab-${tab}`).className = `py-4 text-center bg-slate-800 text-${colors[tab]}-400 border-b-2 border-${colors[tab]}-400 transition`;
+      setStatus('');
+    }
+
+    function setStatus(msg, isError = false) {
+      const el = document.getElementById('status');
+      if (!msg) { el.classList.add('hidden'); return; }
+      el.classList.remove('hidden', 'text-red-400', 'text-emerald-400', 'text-slate-300');
+      el.classList.add(isError ? 'text-red-400' : 'text-emerald-400');
+      el.innerText = msg;
+    }
+
+    function downloadBlob(bytes, filename) {
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+    }
+
+    // Show selected files for Merge
+    document.getElementById('merge-files').addEventListener('change', (e) => {
+      const list = document.getElementById('merge-list');
+      list.innerHTML = Array.from(e.target.files).map((f, i) => 
+        `<li>${i + 1}. ${f.name} (${(f.size / 1024).toFixed(1)} KB)</li>`
+      ).join('');
+    });
+
+    // Show page count for Split
+    document.getElementById('split-file').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const bytes = await file.arrayBuffer();
+      const pdf = await PDFDocument.load(bytes);
+      document.getElementById('split-info').innerText = `Loaded: ${pdf.getPageCount()} pages total.`;
+    });
+
+    // 1. MERGE PDFs
+    async function mergePDFs() {
+      const files = document.getElementById('merge-files').files;
+      if (files.length < 2) return setStatus('Please select at least 2 PDF files.', true);
+      
+      try {
+        setStatus('Merging PDFs...');
+        const mergedPdf = await PDFDocument.create();
+        for (const file of files) {
+          const bytes = await file.arrayBuffer();
+          const pdf = await PDFDocument.load(bytes);
+          const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+          copiedPages.forEach(page => mergedPdf.addPage(page));
+        }
+        const mergedBytes = await mergedPdf.save();
+        downloadBlob(mergedBytes, 'merged.pdf');
+        setStatus('Done! Your merged PDF has been downloaded.');
+      } catch (err) {
+        setStatus('Error merging PDFs: ' + err.message, true);
+      }
+    }
+
+    // 2. SPLIT PDF
+    async function splitPDF() {
+      const file = document.getElementById('split-file').files[0];
+      const rangeInput = document.getElementById('split-range').value.trim();
+      if (!file || !rangeInput) return setStatus('Please select a file and enter page numbers.', true);
+
+      try {
+        setStatus('Extracting pages...');
+        const bytes = await file.arrayBuffer();
+        const srcPdf = await PDFDocument.load(bytes);
+        const totalPages = srcPdf.getPageCount();
+        const newPdf = await PDFDocument.create();
+
+        // Parse ranges like "1-3, 5"
+        const pagesToExtract = new Set();
+        rangeInput.split(',').forEach(part => {
+          if (part.includes('-')) {
+            const [start, end] = part.split('-').map(n => parseInt(n.trim()));
+            for (let i = start; i <= end; i++) {
+              if (i >= 1 && i <= totalPages) pagesToExtract.add(i - 1);
+            }
+          } else {
+            const page = parseInt(part.trim());
+            if (page >= 1 && page <= totalPages) pagesToExtract.add(page - 1);
+          }
+        });
+
+        if (pagesToExtract.size === 0) return setStatus('Invalid page range.', true);
+
+        const copiedPages = await newPdf.copyPages(srcPdf, Array.from(pagesToExtract));
+        copiedPages.forEach(p => newPdf.addPage(p));
+        const newBytes = await newPdf.save();
+        downloadBlob(newBytes, 'split.pdf');
+        setStatus(`Done! Extracted ${pagesToExtract.size} page(s).`);
+      } catch (err) {
+        setStatus('Error splitting PDF: ' + err.message, true);
+      }
+    }
+
+    // 3. COMPRESS PDF
+    async function compressPDF() {
+      const file = document.getElementById('compress-file').files[0];
+      if (!file) return setStatus('Please select a PDF file.', true);
+      const quality = parseFloat(document.getElementById('compress-quality').value);
+
+      try {
+        setStatus('Compressing pages (this may take a few seconds)...');
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const newPdf = await PDFDocument.create();
+
+        for (let i = 1; i <= pdf.numPages; i++) {
+          setStatus(`Compressing page ${i} of ${pdf.numPages}...`);
+          const page = await pdf.getPage(i);
+          const viewport = page.getViewport({ scale: 1.5 });
+          
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          const ctx = canvas.getContext('2d');
+          
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          const imgDataUrl = canvas.toDataURL('image/jpeg', quality);
+          const imgBytes = await fetch(imgDataUrl).then(res => res.arrayBuffer());
+          
+          const jpgImage = await newPdf.embedJpg(imgBytes);
+          const newPage = newPdf.addPage([viewport.width, viewport.height]);
+          newPage.drawImage(jpgImage, { x: 0, y: 0, width: viewport.width, height: viewport.height });
+        }
+
+        const compressedBytes = await newPdf.save();
+        const oldSize = (file.size / 1024).toFixed(1);
+        const newSize = (compressedBytes.byteLength / 1024).toFixed(1);
+        downloadBlob(compressedBytes, 'compressed.pdf');
+        setStatus(`Done! Reduced from ${oldSize} KB to ${newSize} KB.`);
+      } catch (err) {
+        setStatus('Error compressing PDF: ' + err.message, true);
+      }
+    }
+  </script>
+</body>
+</html>
